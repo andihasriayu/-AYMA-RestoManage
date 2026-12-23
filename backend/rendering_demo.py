@@ -1,13 +1,13 @@
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
-import time
 from html import escape
 
 app = FastAPI(
     title="AYMA RestoManage - CSR vs SSR",
     description="Demonstrasi Client-Side Rendering dan Server-Side Rendering"
 )
+
 
 # Data simulasi menu restoran AYMA
 DATA_MENU = [
@@ -47,6 +47,7 @@ DATA_MENU = [
         "status": "Tersedia"
     }
 ]
+
 
 # Tema tampilan yang digunakan kedua halaman
 STYLE = """
@@ -245,7 +246,7 @@ def page_template(title, badge, content):
     <body>
         <main class="container">
 
-            <a href="/csr" class="back">← Kembali ke halaman CSR</a>
+            <a href="/" class="back">← Kembali ke halaman utama</a>
 
             <header>
                 <small>AYMA RESTOMANAGE SYSTEM</small>
@@ -273,7 +274,6 @@ def page_template(title, badge, content):
 # API untuk menyediakan data menu kepada halaman CSR
 @app.get("/api/menu")
 def get_menu_data():
-    time.sleep(0.4)
     return DATA_MENU
 
 
@@ -379,8 +379,6 @@ def render_csr():
 # Server-Side Rendering
 @app.get("/ssr", response_class=HTMLResponse)
 def render_ssr():
-
-    time.sleep(0.4)
 
     menu_cards = render_menu_cards()
 
