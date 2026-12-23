@@ -13,7 +13,6 @@
     <style>
         :root {
             --cream: #f7f2e9;
-            --cream-dark: #eee5d7;
             --white: #fffdf9;
             --brown: #49372b;
             --brown-light: #725542;
@@ -46,7 +45,6 @@
         }
 
         /* SIDEBAR */
-
         .sidebar {
             width: 250px;
             background: var(--brown);
@@ -147,8 +145,7 @@
             padding: 17px 4px 0;
         }
 
-        /* MAIN CONTENT */
-
+        /* MAIN */
         .main {
             flex: 1;
             min-width: 0;
@@ -205,7 +202,6 @@
         }
 
         /* HERO */
-
         .hero {
             min-height: 205px;
             background:
@@ -257,7 +253,6 @@
         }
 
         /* SECTION */
-
         .section-heading {
             display: flex;
             justify-content: space-between;
@@ -277,7 +272,6 @@
         }
 
         /* STATISTICS */
-
         .stats {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -342,8 +336,7 @@
             margin-top: 5px;
         }
 
-        /* CONTENT GRID */
-
+        /* CONTENT */
         .content-grid {
             display: grid;
             grid-template-columns: minmax(0, 1.45fr) minmax(250px, .8fr);
@@ -385,7 +378,6 @@
         }
 
         /* ACTIVITY */
-
         #history {
             height: 340px;
             overflow-y: auto;
@@ -446,8 +438,7 @@
             padding: 35px 0;
         }
 
-        /* MESSAGE PANEL */
-
+        /* MESSAGE */
         .right-column {
             display: flex;
             flex-direction: column;
@@ -467,7 +458,7 @@
             gap: 10px;
         }
 
-        input {
+        input, select {
             width: 100%;
             padding: 12px 13px;
             border: 1px solid var(--border);
@@ -479,7 +470,7 @@
             outline: none;
         }
 
-        input:focus {
+        input:focus, select:focus {
             border-color: var(--terracotta);
             box-shadow: 0 0 0 3px #b9684818;
         }
@@ -502,8 +493,36 @@
             transform: translateY(-1px);
         }
 
-        /* SERVER INFORMATION */
+        /* ROOM MULTIPLEXING */
+        .room-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
 
+        .room-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .room-actions button {
+            flex: 1;
+        }
+
+        .room-actions .secondary {
+            background: var(--brown-light);
+        }
+
+        .room-status {
+            font-size: 10px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        /* SERVER */
         .server-box {
             background: #f8f4ed;
             border: 1px solid var(--border);
@@ -544,16 +563,12 @@
             color: var(--olive) !important;
         }
 
-        /* FOOTER */
-
         footer {
             text-align: center;
             padding: 26px 0 10px;
             color: #a29485;
             font-size: 10px;
         }
-
-        /* RESPONSIVE */
 
         @media (max-width: 950px) {
             .sidebar {
@@ -599,6 +614,10 @@
             .hero h2 {
                 font-size: 25px;
             }
+
+            .room-controls {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -607,7 +626,6 @@
 
 <div class="layout">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
 
         <div class="brand">
@@ -651,11 +669,9 @@
 
     </aside>
 
-    <!-- MAIN -->
     <main class="main">
 
         <div class="topbar">
-
             <div class="heading">
                 <h1>Restaurant Dashboard</h1>
                 <p>Selamat datang! Pantau aktivitas restoran secara langsung.</p>
@@ -665,31 +681,23 @@
                 <span class="dot" id="statusDot"></span>
                 <span id="connectionStatus">Menghubungkan...</span>
             </div>
-
         </div>
 
-        <!-- HERO -->
         <section class="hero">
-
             <div class="hero-content">
                 <div class="hero-label">AYMA RESTOMANAGE SYSTEM</div>
-
                 <h2>Good food, great management.</h2>
-
                 <p>
                     Sistem monitoring operasional restoran.
                     Pantau koneksi server dan aktivitas secara real-time
                     dalam satu dashboard.
                 </p>
-
                 <div class="hero-tag">
                     ✦ Restaurant Operations Monitoring
                 </div>
             </div>
-
         </section>
 
-        <!-- STATISTICS -->
         <div class="section-heading">
             <h3>Ringkasan Sistem</h3>
             <p>Live system statistics</p>
@@ -702,12 +710,8 @@
                     <span class="stat-label">Pengguna Online</span>
                     <span class="stat-icon terracotta">👥</span>
                 </div>
-
                 <div class="stat-number" id="onlineCount">0</div>
-
-                <div class="stat-note">
-                    Klien yang sedang terhubung
-                </div>
+                <div class="stat-note">Klien yang sedang terhubung</div>
             </div>
 
             <div class="stat-card">
@@ -715,12 +719,8 @@
                     <span class="stat-label">Pesan Diterima</span>
                     <span class="stat-icon olive">✉️</span>
                 </div>
-
                 <div class="stat-number" id="messageCount">0</div>
-
-                <div class="stat-note">
-                    Total aktivitas diterima
-                </div>
+                <div class="stat-note">Total aktivitas diterima</div>
             </div>
 
             <div class="stat-card">
@@ -728,21 +728,15 @@
                     <span class="stat-label">Server Push</span>
                     <span class="stat-icon brown">⚡</span>
                 </div>
-
                 <div class="stat-number" id="pushCount">0</div>
-
-                <div class="stat-note">
-                    Pembaruan otomatis diterima
-                </div>
+                <div class="stat-note">Pembaruan otomatis diterima</div>
             </div>
 
         </section>
 
-        <!-- ACTIVITY AND SERVER -->
         <section class="content-grid">
 
             <div class="panel">
-
                 <div class="panel-header">
                     <h3>Aktivitas Restoran</h3>
                     <span class="live-label">● LIVE MONITORING</span>
@@ -753,38 +747,59 @@
                         Menunggu aktivitas dari server...
                     </div>
                 </div>
-
             </div>
 
             <div class="right-column">
 
+                <!-- ROOM MULTIPLEXING -->
                 <div class="panel">
 
                     <div class="panel-header">
-                        <h3>Kirim Pesan</h3>
+                        <h3>Room Multiplexing</h3>
                     </div>
 
                     <p class="message-description">
-                        Kirim pesan ke seluruh klien yang sedang
-                        terhubung dengan server AYMA.
+                        Pilih ruang komunikasi untuk bergabung,
+                        meninggalkan room, dan mengirim pesan.
                     </p>
 
-                    <div class="input-wrap">
+                    <div class="room-controls">
+                        <select id="roomSelect">
+                            <option value="general">General</option>
+                            <option value="kitchen">Kitchen</option>
+                            <option value="management">Management</option>
+                        </select>
+                    </div>
 
+                    <div class="room-actions">
+                        <button id="joinRoomButton" type="button">
+                            Gabung Room
+                        </button>
+
+                        <button id="leaveRoomButton" type="button" class="secondary">
+                            Keluar Room
+                        </button>
+                    </div>
+
+                    <div class="room-status" id="roomStatus">
+                        Belum bergabung ke room mana pun.
+                    </div>
+
+                    <div class="input-wrap">
                         <input
                             type="text"
                             id="messageInput"
-                            placeholder="Tulis pesan di sini..."
+                            placeholder="Tulis pesan di room..."
                         >
 
-                        <button id="sendButton" onclick="sendMessage()">
+                        <button id="sendButton" type="button">
                             Kirim Pesan →
                         </button>
-
                     </div>
 
                 </div>
 
+                <!-- SERVER INFORMATION -->
                 <div class="panel">
 
                     <div class="panel-header">
@@ -816,16 +831,19 @@
                         </div>
 
                         <div class="server-row">
+                            <span>Heartbeat</span>
+                            <strong>15 Seconds</strong>
+                        </div>
+
+                        <div class="server-row">
                             <span>Status</span>
                             <strong id="serverInfoStatus">Connecting</strong>
                         </div>
 
                     </div>
-
                 </div>
 
             </div>
-
         </section>
 
         <footer>
@@ -833,10 +851,13 @@
         </footer>
 
     </main>
-
 </div>
 
 <script>
+    // ==========================================
+    // ELEMENT HTML
+    // ==========================================
+
     const onlineCount = document.getElementById("onlineCount");
     const messageCount = document.getElementById("messageCount");
     const pushCount = document.getElementById("pushCount");
@@ -855,13 +876,50 @@
     const messageInput =
         document.getElementById("messageInput");
 
+    const roomSelect =
+        document.getElementById("roomSelect");
+
+    const roomStatus =
+        document.getElementById("roomStatus");
+
+    const joinRoomButton =
+        document.getElementById("joinRoomButton");
+
+    const leaveRoomButton =
+        document.getElementById("leaveRoomButton");
+
+    const sendButton =
+        document.getElementById("sendButton");
+
     let totalMessages = 0;
     let totalPush = 0;
 
-    // Koneksi ke WebSocket Server
-    const socket = new WebSocket("ws://localhost:3001");
+    // ==========================================
+    // WEBSOCKET CONFIGURATION
+    // ==========================================
 
-    // Menampilkan aktivitas
+    const WS_URL = "ws://localhost:3001";
+
+    const AVAILABLE_ROOMS = [
+        "general",
+        "kitchen",
+        "management"
+    ];
+
+    let socket = null;
+
+    // Exponential Backoff
+    let reconnectDelay = 1000;
+    const MAX_RECONNECT_DELAY = 30000;
+    let reconnectTimer = null;
+
+    // Menyimpan room yang diikuti klien
+    const joinedRooms = new Set();
+
+    // ==========================================
+    // ACTIVITY MONITORING
+    // ==========================================
+
     function addActivity(text, type, timestamp) {
 
         const empty = history.querySelector(".empty");
@@ -871,7 +929,6 @@
         }
 
         const activity = document.createElement("div");
-
         activity.className = "activity";
 
         let icon = "🔔";
@@ -885,16 +942,13 @@
         }
 
         const iconElement = document.createElement("div");
-
         iconElement.className = "activity-icon " + type;
         iconElement.textContent = icon;
 
         const content = document.createElement("div");
-
         content.className = "activity-content";
 
         const paragraph = document.createElement("p");
-
         paragraph.textContent = text;
 
         const time = document.createElement("time");
@@ -911,145 +965,415 @@
         history.prepend(activity);
 
         totalMessages++;
-
         messageCount.textContent = totalMessages;
 
-        // Membatasi riwayat menjadi 100 aktivitas
+        // Maksimal 100 aktivitas
         while (history.children.length > 100) {
             history.removeChild(history.lastElementChild);
         }
     }
 
-    // Ketika WebSocket berhasil terhubung
-    socket.onopen = function () {
+    // ==========================================
+    // ROOM MANAGEMENT
+    // ==========================================
 
-        connectionStatus.textContent = "Terhubung";
+    function updateRoomStatus() {
 
-        statusDot.className = "dot online";
+        const rooms = Array.from(joinedRooms);
 
-        serverInfoStatus.textContent = "Online";
-        serverInfoStatus.className = "server-online";
+        roomStatus.textContent = rooms.length
+            ? "Room aktif: " + rooms.join(", ")
+            : "Belum bergabung ke room mana pun.";
+    }
 
-        addActivity(
-            "Koneksi WebSocket AYMA berhasil dibuat.",
-            "system"
-        );
-    };
+    function sendRoomAction(type, roomName) {
 
-    // Menerima data dari server
-    socket.onmessage = function (event) {
-
-        const data = JSON.parse(event.data);
-
-        // Jumlah pengguna online
-        if (data.type === "online_count") {
-
-            onlineCount.textContent = data.count;
-
-        }
-
-        // Aktivitas koneksi pengguna
-        else if (data.type === "system") {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
 
             addActivity(
-                data.message,
-                "system",
-                data.timestamp
+                "Koneksi WebSocket belum tersedia.",
+                "system"
             );
 
+            return false;
         }
 
-        // Server push otomatis
-        else if (data.type === "automatic_update") {
+        socket.send(JSON.stringify({
+            type: type,
+            room: roomName
+        }));
 
-            totalPush++;
+        return true;
+    }
 
-            pushCount.textContent = totalPush;
+    function joinSelectedRoom() {
+
+        const roomName = roomSelect.value;
+
+        if (!AVAILABLE_ROOMS.includes(roomName)) {
+            return;
+        }
+
+        if (joinedRooms.has(roomName)) {
 
             addActivity(
-                data.message +
-                " Jumlah pengguna: " +
-                data.online_users,
-                "automatic",
-                data.timestamp
+                "Sudah bergabung ke room " + roomName + ".",
+                "system"
             );
-
-        }
-
-        // Pesan dari pengguna
-        else if (data.type === "chat") {
-
-            addActivity(
-                data.user + ": " + data.message,
-                "chat",
-                data.timestamp
-            );
-
-        }
-    };
-
-    // Ketika koneksi terputus
-    socket.onclose = function () {
-
-        connectionStatus.textContent = "Terputus";
-
-        statusDot.className = "dot offline";
-
-        serverInfoStatus.textContent = "Offline";
-        serverInfoStatus.className = "";
-
-        addActivity(
-            "Koneksi WebSocket terputus dari server.",
-            "system"
-        );
-    };
-
-    // Ketika terjadi kesalahan
-    socket.onerror = function () {
-
-        connectionStatus.textContent = "Kesalahan Koneksi";
-
-        statusDot.className = "dot offline";
-
-        serverInfoStatus.textContent = "Error";
-        serverInfoStatus.className = "";
-    };
-
-    // Mengirim pesan ke server
-    function sendMessage() {
-
-        const message = messageInput.value.trim();
-
-        if (!message) {
-
-            messageInput.focus();
 
             return;
         }
 
-        if (socket.readyState === WebSocket.OPEN) {
+        if (sendRoomAction("join_room", roomName)) {
 
-            socket.send(message);
+            joinedRooms.add(roomName);
+            updateRoomStatus();
+        }
+    }
+
+    function leaveSelectedRoom() {
+
+        const roomName = roomSelect.value;
+
+        if (!joinedRooms.has(roomName)) {
+
+            addActivity(
+                "Belum bergabung ke room " + roomName + ".",
+                "system"
+            );
+
+            return;
+        }
+
+        if (sendRoomAction("leave_room", roomName)) {
+
+            joinedRooms.delete(roomName);
+            updateRoomStatus();
+        }
+    }
+
+    joinRoomButton.addEventListener(
+        "click",
+        joinSelectedRoom
+    );
+
+    leaveRoomButton.addEventListener(
+        "click",
+        leaveSelectedRoom
+    );
+
+    // ==========================================
+    // AUTO-RECONNECT EXPONENTIAL BACKOFF
+    // ==========================================
+
+    function scheduleReconnect() {
+
+        if (reconnectTimer !== null) {
+            return;
+        }
+
+        const delay = reconnectDelay;
+
+        connectionStatus.textContent = "Menghubungkan ulang...";
+        statusDot.className = "dot offline";
+
+        serverInfoStatus.textContent = "Reconnecting";
+        serverInfoStatus.className = "";
+
+        addActivity(
+            `Mencoba menghubungkan kembali dalam ${delay / 1000} detik.`,
+            "system"
+        );
+
+        console.log(
+            `WebSocket reconnect dalam ${delay / 1000} detik.`
+        );
+
+        reconnectTimer = setTimeout(() => {
+
+            reconnectTimer = null;
+            connectWebSocket();
+
+        }, delay);
+
+        reconnectDelay = Math.min(
+            reconnectDelay * 2,
+            MAX_RECONNECT_DELAY
+        );
+    }
+
+    // ==========================================
+    // WEBSOCKET CONNECTION
+    // ==========================================
+
+    function connectWebSocket() {
+
+        console.log(
+            "Mencoba menghubungkan ke WebSocket Server..."
+        );
+
+        try {
+
+            socket = new WebSocket(WS_URL);
+
+        } catch (error) {
+
+            console.error(
+                "Gagal membuat koneksi:",
+                error
+            );
+
+            scheduleReconnect();
+            return;
+        }
+
+        // Koneksi berhasil
+        socket.onopen = function () {
+
+            console.log(
+                "WebSocket berhasil terhubung."
+            );
+
+            reconnectDelay = 1000;
+
+            connectionStatus.textContent = "Terhubung";
+            statusDot.className = "dot online";
+
+            serverInfoStatus.textContent = "Online";
+            serverInfoStatus.className = "server-online";
+
+            addActivity(
+                "Koneksi WebSocket AYMA berhasil dibuat.",
+                "system"
+            );
+
+            // Bergabung kembali ke room yang sebelumnya diikuti
+            joinedRooms.forEach((roomName) => {
+
+                socket.send(JSON.stringify({
+                    type: "join_room",
+                    room: roomName
+                }));
+
+            });
+
+            updateRoomStatus();
+        };
+
+        // Menerima pesan server
+        socket.onmessage = function (event) {
+
+            let data;
+
+            try {
+
+                data = JSON.parse(event.data);
+
+            } catch (error) {
+
+                console.error(
+                    "Pesan WebSocket tidak valid:",
+                    error
+                );
+
+                return;
+            }
+
+            // Jumlah pengguna online
+            if (data.type === "online_count") {
+
+                onlineCount.textContent = data.count;
+            }
+
+            // Aktivitas sistem
+            else if (data.type === "system") {
+
+                addActivity(
+                    data.message,
+                    "system",
+                    data.timestamp
+                );
+            }
+
+            // Server push otomatis
+            else if (data.type === "automatic_update") {
+
+                totalPush++;
+
+                pushCount.textContent = totalPush;
+
+                addActivity(
+                    data.message +
+                    " Jumlah pengguna: " +
+                    data.online_users,
+                    "automatic",
+                    data.timestamp
+                );
+            }
+
+            // Daftar room
+            else if (data.type === "room_list") {
+
+                console.log(
+                    "Room tersedia:",
+                    data.rooms
+                );
+            }
+
+            // Berhasil bergabung
+            else if (data.type === "room_joined") {
+
+                addActivity(
+                    data.message,
+                    "system",
+                    data.timestamp
+                );
+            }
+
+            // Berhasil keluar
+            else if (data.type === "room_left") {
+
+                addActivity(
+                    data.message,
+                    "system",
+                    data.timestamp
+                );
+            }
+
+            // Aktivitas room
+            else if (data.type === "room_system") {
+
+                addActivity(
+                    "[" + data.room + "] " + data.message,
+                    "system",
+                    data.timestamp
+                );
+            }
+
+            // Pesan chat berdasarkan room
+            else if (data.type === "chat") {
+
+                addActivity(
+                    "[" + data.room + "] " +
+                    data.user + ": " +
+                    data.message,
+                    "chat",
+                    data.timestamp
+                );
+            }
+
+            // Pesan error server
+            else if (data.type === "error") {
+
+                addActivity(
+                    "Room: " + data.message,
+                    "system",
+                    data.timestamp
+                );
+            }
+        };
+
+        // Koneksi terputus
+        socket.onclose = function () {
+
+            connectionStatus.textContent = "Terputus";
+            statusDot.className = "dot offline";
+
+            serverInfoStatus.textContent = "Offline";
+            serverInfoStatus.className = "";
+
+            addActivity(
+                "Koneksi WebSocket terputus dari server.",
+                "system"
+            );
+
+            scheduleReconnect();
+        };
+
+        // Kesalahan koneksi
+        socket.onerror = function (error) {
+
+            console.error(
+                "WebSocket mengalami kesalahan:",
+                error
+            );
+
+            connectionStatus.textContent = "Kesalahan Koneksi";
+            statusDot.className = "dot offline";
+
+            serverInfoStatus.textContent = "Error";
+            serverInfoStatus.className = "";
+
+            // Reconnect dijalankan melalui event onclose
+        };
+    }
+
+    // Memulai koneksi pertama
+    connectWebSocket();
+    updateRoomStatus();
+
+    // ==========================================
+    // SEND MESSAGE TO SELECTED ROOM
+    // ==========================================
+
+    function sendMessage() {
+
+        const message = messageInput.value.trim();
+        const roomName = roomSelect.value;
+
+        if (!message) {
+
+            messageInput.focus();
+            return;
+        }
+
+        if (!joinedRooms.has(roomName)) {
+
+            alert(
+                "Silakan bergabung ke room " +
+                roomName +
+                " terlebih dahulu."
+            );
+
+            return;
+        }
+
+        if (
+            socket &&
+            socket.readyState === WebSocket.OPEN
+        ) {
+
+            socket.send(JSON.stringify({
+                type: "chat",
+                room: roomName,
+                message: message
+            }));
 
             messageInput.value = "";
 
         } else {
 
-            alert("Koneksi WebSocket belum tersedia.");
-
+            alert(
+                "Koneksi WebSocket belum tersedia. Sistem sedang mencoba menghubungkan kembali."
+            );
         }
     }
 
-    // Mengirim pesan menggunakan tombol Enter
-    messageInput.addEventListener("keypress", function (event) {
+    sendButton.addEventListener(
+        "click",
+        sendMessage
+    );
 
-        if (event.key === "Enter") {
+    messageInput.addEventListener(
+        "keypress",
+        function (event) {
 
-            sendMessage();
+            if (event.key === "Enter") {
+                sendMessage();
+            }
 
         }
-
-    });
+    );
 
 </script>
 
