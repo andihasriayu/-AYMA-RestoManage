@@ -1,0 +1,76 @@
+
+name: AYMA RestoManage CI
+
+on:
+  push:
+    branches:
+      - main
+      - development
+  pull_request:
+    branches:
+      - main
+      - development
+  workflow_dispatch:
+
+jobs:
+  backend-test:
+    name: Backend - Check, Test, Build
+
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ayma_restomanage
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ayma_restomanage"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_NAME: AYMA RestoManage
+      APP_ENV: testing
+      DEBUG: "False"
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: ayma_restomanage
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      SECRET_TOKEN: ci-test-secret-token
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check Python Syntax
+        working-directory: backend
+        run: |
+          python -m compileall -q app tests rendering_demo.py
+
+      - name: Run Backend Tests
+        working-directory: backend
+        run: |
+          python -m pytest -v
+
+      - name: Build Check
+        working-directory: backend
+        run: |
+          python -m compileall -q app

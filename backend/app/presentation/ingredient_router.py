@@ -1,5 +1,4 @@
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -27,10 +26,9 @@ def read_ingredient(
     ingredient_id: int,
     db: Session = Depends(get_db)
 ):
-    try:
-        return ingredient_service.get_ingredient(db, ingredient_id)
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+    return ingredient_service.get_ingredient(
+        db, ingredient_id
+    )
 
 
 @router.post(
@@ -42,10 +40,9 @@ def create_ingredient(
     data: IngredientCreate,
     db: Session = Depends(get_db)
 ):
-    try:
-        return ingredient_service.create_ingredient(db, data)
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+    return ingredient_service.create_ingredient(
+        db, data
+    )
 
 
 @router.put("/{ingredient_id}", response_model=IngredientResponse)
@@ -54,14 +51,9 @@ def update_ingredient(
     data: IngredientUpdate,
     db: Session = Depends(get_db)
 ):
-    try:
-        return ingredient_service.update_ingredient(
-            db, ingredient_id, data
-        )
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+    return ingredient_service.update_ingredient(
+        db, ingredient_id, data
+    )
 
 
 @router.delete("/{ingredient_id}")
@@ -69,10 +61,10 @@ def delete_ingredient(
     ingredient_id: int,
     db: Session = Depends(get_db)
 ):
-    try:
-        ingredient_service.delete_ingredient(db, ingredient_id)
-        return {"message": "Bahan baku berhasil dihapus."}
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+    ingredient_service.delete_ingredient(
+        db, ingredient_id
+    )
+
+    return {
+        "message": "Bahan baku berhasil dihapus."
+    }

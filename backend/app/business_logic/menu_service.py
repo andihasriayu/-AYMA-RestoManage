@@ -5,6 +5,10 @@ from app.models.menu import Menu
 from app.models.category import Category
 from app.schemas.menu_schema import MenuCreate, MenuUpdate
 from app.data_access import menu_repository
+from app.exceptions.business_exceptions import (
+    ResourceNotFoundError,
+    InvalidMenuError
+)
 
 
 def get_menus(db: Session):
@@ -15,7 +19,7 @@ def get_menu(db: Session, menu_id: int):
     menu = menu_repository.get_menu_by_id(db, menu_id)
 
     if not menu:
-        raise LookupError("Menu tidak ditemukan.")
+        raise ResourceNotFoundError("Menu tidak ditemukan.")
 
     return menu
 
@@ -24,24 +28,32 @@ def create_menu(db: Session, data: MenuCreate):
     name = data.name.strip()
 
     if len(name) < 3:
-        raise ValueError("Nama menu minimal 3 karakter.")
+        raise InvalidMenuError(
+            "Nama menu minimal 3 karakter."
+        )
 
     if data.price <= 0:
-        raise ValueError("Harga menu harus lebih dari 0.")
+        raise InvalidMenuError(
+            "Harga menu harus lebih dari 0."
+        )
 
     category = db.query(Category).filter(
         Category.id == data.category_id
     ).first()
 
     if not category:
-        raise ValueError("Kategori yang dipilih tidak ditemukan.")
+        raise InvalidMenuError(
+            "Kategori yang dipilih tidak ditemukan."
+        )
 
     existing = db.query(Menu).filter(
         Menu.name.ilike(name)
     ).first()
 
     if existing:
-        raise ValueError("Nama menu sudah digunakan.")
+        raise InvalidMenuError(
+            "Nama menu sudah digunakan."
+        )
 
     clean_data = MenuCreate(
         category_id=data.category_id,
@@ -58,7 +70,7 @@ def update_menu(
     menu_id: int,
     data: MenuUpdate
 ):
-    menu = get_menu(db, menu_id)
+    get_menu(db, menu_id)
 
     update_data = data.model_dump(exclude_unset=True)
 
@@ -66,7 +78,9 @@ def update_menu(
         name = update_data["name"].strip()
 
         if len(name) < 3:
-            raise ValueError("Nama menu minimal 3 karakter.")
+            raise InvalidMenuError(
+                "Nama menu minimal 3 karakter."
+            )
 
         existing = db.query(Menu).filter(
             Menu.name.ilike(name),
@@ -74,13 +88,17 @@ def update_menu(
         ).first()
 
         if existing:
-            raise ValueError("Nama menu sudah digunakan.")
+            raise InvalidMenuError(
+                "Nama menu sudah digunakan."
+            )
 
         update_data["name"] = name
 
     if "price" in update_data and update_data["price"] is not None:
         if update_data["price"] <= 0:
-            raise ValueError("Harga menu harus lebih dari 0.")
+            raise InvalidMenuError(
+                "Harga menu harus lebih dari 0."
+            )
 
     if "category_id" in update_data and update_data["category_id"] is not None:
         category = db.query(Category).filter(
@@ -88,7 +106,9 @@ def update_menu(
         ).first()
 
         if not category:
-            raise ValueError("Kategori yang dipilih tidak ditemukan.")
+            raise InvalidMenuError(
+                "Kategori yang dipilih tidak ditemukan."
+            )
 
     clean_data = MenuUpdate(**update_data)
 

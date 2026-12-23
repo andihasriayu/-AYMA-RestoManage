@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -16,22 +16,26 @@ router = APIRouter(
 )
 
 
-@router.get("/", response_model=list[InventoryMovementResponse])
+@router.get(
+    "/",
+    response_model=list[InventoryMovementResponse]
+)
 def read_movements(db: Session = Depends(get_db)):
     return inventory_movement_service.get_movements(db)
 
 
-@router.get("/{movement_id}", response_model=InventoryMovementResponse)
+@router.get(
+    "/{movement_id}",
+    response_model=InventoryMovementResponse
+)
 def read_movement(
     movement_id: int,
     db: Session = Depends(get_db)
 ):
-    try:
-        return inventory_movement_service.get_movement(
-            db, movement_id
-        )
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+    return inventory_movement_service.get_movement(
+        db,
+        movement_id
+    )
 
 
 @router.post(
@@ -43,9 +47,7 @@ def create_movement(
     data: InventoryMovementCreate,
     db: Session = Depends(get_db)
 ):
-    try:
-        return inventory_movement_service.create_movement(db, data)
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+    return inventory_movement_service.create_movement(
+        db,
+        data
+    )

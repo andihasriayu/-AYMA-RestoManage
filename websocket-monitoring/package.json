@@ -1,0 +1,22 @@
+﻿{
+  "name": "websocket-monitoring",
+  "version": "1.0.0",
+  "description": "Real-time monitoring server for AYMA RestoManage using Node.js and WebSocket",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --check server.js"
+  },
+  "keywords": [
+    "ayma",
+    "restaurant-management",
+    "websocket",
+    "real-time"
+  ],
+  "author": "AYMA RestoManage Team",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

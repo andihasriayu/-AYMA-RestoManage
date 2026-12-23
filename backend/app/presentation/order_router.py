@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -35,10 +35,7 @@ def read_order(
     order_id: int,
     db: Session = Depends(get_db)
 ):
-    try:
-        return order_service.get_order(db, order_id)
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+    return order_service.get_order(db, order_id)
 
 
 @router.post(
@@ -51,18 +48,11 @@ def create_order(
     items_data: list[OrderItemCreate],
     db: Session = Depends(get_db)
 ):
-    try:
-        return order_service.create_order(
-            db,
-            order_data,
-            items_data
-        )
-
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
-
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+    return order_service.create_order(
+        db,
+        order_data,
+        items_data
+    )
 
 
 @router.get(
@@ -73,15 +63,11 @@ def read_order_items(
     order_id: int,
     db: Session = Depends(get_db)
 ):
-    try:
-        order_service.get_order(db, order_id)
+    order_service.get_order(db, order_id)
 
-        return order_item_repository.get_items_by_order(
-            db, order_id
-        )
-
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+    return order_item_repository.get_items_by_order(
+        db, order_id
+    )
 
 
 @router.patch(
@@ -93,12 +79,8 @@ def update_order_status(
     data: OrderStatusUpdate,
     db: Session = Depends(get_db)
 ):
-    try:
-        return order_service.update_order_status(
-            db,
-            order_id,
-            data.order_status
-        )
-
-    except LookupError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+    return order_service.update_order_status(
+        db,
+        order_id,
+        data.order_status
+    )

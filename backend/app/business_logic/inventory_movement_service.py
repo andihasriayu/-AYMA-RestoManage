@@ -7,6 +7,11 @@ from app.models.ingredient import Ingredient
 from app.schemas.inventory_movement_schema import InventoryMovementCreate
 from app.data_access import inventory_movement_repository
 
+from app.exceptions.business_exceptions import (
+    ResourceNotFoundError,
+    InvalidStockError
+)
+
 
 def get_movements(db: Session):
     return inventory_movement_repository.get_all_movements(db)
@@ -18,7 +23,9 @@ def get_movement(db: Session, movement_id: int):
     )
 
     if not movement:
-        raise LookupError("Riwayat persediaan tidak ditemukan.")
+        raise ResourceNotFoundError(
+            "Riwayat persediaan tidak ditemukan."
+        )
 
     return movement
 
@@ -36,27 +43,33 @@ def create_movement(
         )
 
         if not ingredient:
-            raise LookupError("Bahan baku tidak ditemukan.")
+            raise ResourceNotFoundError(
+                "Bahan baku tidak ditemukan."
+            )
 
         quantity = Decimal(str(data.quantity))
         current_stock = Decimal(str(ingredient.stock_quantity))
 
         if quantity <= 0:
-            raise ValueError("Jumlah bahan harus lebih dari nol.")
+            raise InvalidStockError(
+                "Jumlah bahan harus lebih dari nol."
+            )
 
         if data.movement_type == "IN":
             ingredient.stock_quantity = current_stock + quantity
 
         elif data.movement_type == "OUT":
             if current_stock < quantity:
-                raise ValueError(
+                raise InvalidStockError(
                     "Stok tidak mencukupi untuk pengeluaran bahan."
                 )
 
             ingredient.stock_quantity = current_stock - quantity
 
         else:
-            raise ValueError("Jenis pergerakan stok tidak valid.")
+            raise InvalidStockError(
+                "Jenis pergerakan stok tidak valid."
+            )
 
         movement = inventory_movement_repository.create_movement(
             db=db,

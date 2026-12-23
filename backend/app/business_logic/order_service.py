@@ -12,6 +12,11 @@ from app.schemas.order_item_schema import OrderItemCreate
 
 from app.data_access import order_repository
 
+from app.exceptions.business_exceptions import (
+    ResourceNotFoundError,
+    InvalidOrderError
+)
+
 
 def get_orders(db: Session):
     return order_repository.get_all_orders(db)
@@ -21,7 +26,7 @@ def get_order(db: Session, order_id: int):
     order = order_repository.get_order_by_id(db, order_id)
 
     if not order:
-        raise LookupError("Pesanan tidak ditemukan.")
+        raise ResourceNotFoundError("Pesanan tidak ditemukan.")
 
     return order
 
@@ -32,15 +37,21 @@ def create_order(
     items_data: list[OrderItemCreate]
 ):
     if not items_data:
-        raise ValueError("Pesanan harus memiliki minimal satu menu.")
+        raise InvalidOrderError(
+            "Pesanan harus memiliki minimal satu menu."
+        )
 
     if order_data.order_type == "DINE_IN":
         if order_data.table_number is None:
-            raise ValueError("Pesanan dine-in wajib memiliki nomor meja.")
+            raise InvalidOrderError(
+                "Pesanan dine-in wajib memiliki nomor meja."
+            )
 
     elif order_data.order_type == "TAKEAWAY":
         if order_data.table_number is not None:
-            raise ValueError("Pesanan takeaway tidak memerlukan nomor meja.")
+            raise InvalidOrderError(
+                "Pesanan takeaway tidak memerlukan nomor meja."
+            )
 
     try:
         order = Order(
@@ -63,12 +74,12 @@ def create_order(
             ).with_for_update().first()
 
             if not menu:
-                raise LookupError(
+                raise ResourceNotFoundError(
                     f"Menu dengan ID {item_data.menu_id} tidak ditemukan."
                 )
 
             if not menu.is_available:
-                raise ValueError(
+                raise InvalidOrderError(
                     f"Menu {menu.name} sedang tidak tersedia."
                 )
 

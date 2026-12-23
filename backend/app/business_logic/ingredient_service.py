@@ -1,4 +1,3 @@
-
 from sqlalchemy.orm import Session
 
 from app.models.ingredient import Ingredient
@@ -7,6 +6,10 @@ from app.schemas.ingredient_schema import (
     IngredientUpdate
 )
 from app.data_access import ingredient_repository
+from app.exceptions.business_exceptions import (
+    ResourceNotFoundError,
+    InvalidIngredientError
+)
 
 
 def get_ingredients(db: Session):
@@ -19,7 +22,7 @@ def get_ingredient(db: Session, ingredient_id: int):
     )
 
     if not ingredient:
-        raise LookupError("Bahan baku tidak ditemukan.")
+        raise ResourceNotFoundError("Bahan baku tidak ditemukan.")
 
     return ingredient
 
@@ -29,17 +32,23 @@ def create_ingredient(db: Session, data: IngredientCreate):
     unit = data.unit.strip()
 
     if len(name) < 3:
-        raise ValueError("Nama bahan minimal 3 karakter.")
+        raise InvalidIngredientError(
+            "Nama bahan minimal 3 karakter."
+        )
 
     if not unit:
-        raise ValueError("Satuan bahan harus diisi.")
+        raise InvalidIngredientError(
+            "Satuan bahan harus diisi."
+        )
 
     existing = db.query(Ingredient).filter(
         Ingredient.name.ilike(name)
     ).first()
 
     if existing:
-        raise ValueError("Nama bahan baku sudah digunakan.")
+        raise InvalidIngredientError(
+            "Nama bahan baku sudah digunakan."
+        )
 
     clean_data = IngredientCreate(
         name=name,
@@ -48,7 +57,9 @@ def create_ingredient(db: Session, data: IngredientCreate):
         minimum_stock=data.minimum_stock
     )
 
-    return ingredient_repository.create_ingredient(db, clean_data)
+    return ingredient_repository.create_ingredient(
+        db, clean_data
+    )
 
 
 def update_ingredient(
@@ -64,7 +75,9 @@ def update_ingredient(
         name = update_data["name"].strip()
 
         if len(name) < 3:
-            raise ValueError("Nama bahan minimal 3 karakter.")
+            raise InvalidIngredientError(
+                "Nama bahan minimal 3 karakter."
+            )
 
         existing = db.query(Ingredient).filter(
             Ingredient.name.ilike(name),
@@ -72,7 +85,9 @@ def update_ingredient(
         ).first()
 
         if existing:
-            raise ValueError("Nama bahan baku sudah digunakan.")
+            raise InvalidIngredientError(
+                "Nama bahan baku sudah digunakan."
+            )
 
         update_data["name"] = name
 
@@ -80,17 +95,23 @@ def update_ingredient(
         unit = update_data["unit"].strip()
 
         if not unit:
-            raise ValueError("Satuan bahan harus diisi.")
+            raise InvalidIngredientError(
+                "Satuan bahan harus diisi."
+            )
 
         update_data["unit"] = unit
 
     if update_data.get("stock_quantity") is not None:
         if update_data["stock_quantity"] < 0:
-            raise ValueError("Stok tidak boleh negatif.")
+            raise InvalidIngredientError(
+                "Stok tidak boleh negatif."
+            )
 
     if update_data.get("minimum_stock") is not None:
         if update_data["minimum_stock"] < 0:
-            raise ValueError("Stok minimum tidak boleh negatif.")
+            raise InvalidIngredientError(
+                "Stok minimum tidak boleh negatif."
+            )
 
     return ingredient_repository.update_ingredient(
         db,
@@ -103,8 +124,11 @@ def delete_ingredient(db: Session, ingredient_id: int):
     ingredient = get_ingredient(db, ingredient_id)
 
     if ingredient.inventory_movements:
-        raise ValueError(
-            "Bahan baku memiliki riwayat persediaan dan tidak dapat dihapus."
+        raise InvalidIngredientError(
+            "Bahan baku memiliki riwayat persediaan "
+            "dan tidak dapat dihapus."
         )
 
-    return ingredient_repository.delete_ingredient(db, ingredient_id)
+    return ingredient_repository.delete_ingredient(
+        db, ingredient_id
+    )

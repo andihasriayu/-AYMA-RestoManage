@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.exceptions import RequestValidationError
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -14,9 +15,24 @@ from app.presentation.inventory_movement_router import router as inventory_movem
 from app.presentation.order_router import router as order_router
 from app.presentation.transaction_router import router as transaction_router
 from app.presentation.audit_log_router import router as audit_log_router
+from app.presentation.ai_evaluator_router import router as ai_evaluator_router
 
 # Import Audit Log Middleware
 from app.presentation.audit_log_middleware import AuditLogMiddleware
+
+# Import Custom Exceptions
+from app.exceptions.business_exceptions import (
+    BusinessRuleError,
+    ResourceNotFoundError
+)
+
+# Import Error Handlers
+from app.presentation.error_handlers import (
+    resource_not_found_handler,
+    business_rule_exception_handler,
+    validation_exception_handler,
+    system_exception_handler
+)
 
 
 # Inisialisasi aplikasi FastAPI
@@ -31,6 +47,32 @@ app = FastAPI(
 app.add_middleware(AuditLogMiddleware)
 
 
+# Registrasi Custom Error Handlers
+app.add_exception_handler(
+    ResourceNotFoundError,
+    resource_not_found_handler
+)
+
+app.add_exception_handler(
+    BusinessRuleError,
+    business_rule_exception_handler
+)
+
+
+# Registrasi Validation Error Handler
+app.add_exception_handler(
+    RequestValidationError,
+    validation_exception_handler
+)
+
+
+# Registrasi System Error Handler
+app.add_exception_handler(
+    Exception,
+    system_exception_handler
+)
+
+
 # Registrasi seluruh router
 app.include_router(category_router)
 app.include_router(menu_router)
@@ -39,6 +81,7 @@ app.include_router(inventory_movement_router)
 app.include_router(order_router)
 app.include_router(transaction_router)
 app.include_router(audit_log_router)
+app.include_router(ai_evaluator_router)
 
 
 # Endpoint halaman utama

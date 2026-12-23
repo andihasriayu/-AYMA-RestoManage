@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -16,24 +16,26 @@ router = APIRouter(
 )
 
 
-@router.get("/", response_model=list[TransactionResponse])
+@router.get(
+    "/",
+    response_model=list[TransactionResponse]
+)
 def read_transactions(db: Session = Depends(get_db)):
     return transaction_service.get_transactions(db)
 
 
-@router.get("/{transaction_id}", response_model=TransactionResponse)
+@router.get(
+    "/{transaction_id}",
+    response_model=TransactionResponse
+)
 def read_transaction(
     transaction_id: int,
     db: Session = Depends(get_db)
 ):
-    try:
-        return transaction_service.get_transaction(db, transaction_id)
-
-    except LookupError as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(error)
-        )
+    return transaction_service.get_transaction(
+        db,
+        transaction_id
+    )
 
 
 @router.post(
@@ -45,21 +47,8 @@ def create_transaction(
     data: TransactionCreate,
     db: Session = Depends(get_db)
 ):
-    try:
-        return transaction_service.create_transaction(
-            db=db,
-            order_id=data.order_id,
-            payment_method=data.payment_method
-        )
-
-    except LookupError as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(error)
-        )
-
-    except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error)
-        )
+    return transaction_service.create_transaction(
+        db=db,
+        order_id=data.order_id,
+        payment_method=data.payment_method
+    )
